@@ -8,6 +8,9 @@ from login import run_login
 from models import Message, User
 
 ME, sock = run_login()
+
+if ME is None or sock is None:
+    exit()
 # Window setup:
 window = CTk()
 window.geometry("500x500")
@@ -17,34 +20,42 @@ window.resizable(False, False)
 
 # Widgets:
 image = CTkImage(
-    dark_image=Image.open(r"C:\Users\Logika Teacher\Desktop\LogiTalk\send.png"),
+    dark_image=Image.open(r"bt_send_light.png"),
     size=(20, 20),
 )
 
 frame_chat = CTkScrollableFrame(window)
 frame_down = CTkFrame(window)
 entry_msg = CTkEntry(frame_down, placeholder_text="Message")
-button_send = CTkButton(frame_down, text="", width=50, image=image)
+button_send = CTkButton(frame_down, text="", width=50, image=image, fg_color="#2D53FF")
 
 
 def show_message(msg: Message):
     frame_msg = CTkFrame(
         frame_chat,
         width=200,
-        fg_color="pink" if msg.author.id != ME.id else "gray",
+        fg_color="#0022B8" if msg.author.id != ME.id else "#3D3D3D",
+        border_color="#002FFF" if msg.author.id != ME.id else "#696969",
+        border_width=2,
+        
     )
     label_user = CTkLabel(
         frame_msg,
-        text=msg.author.name,
-        text_color="blue",
+        text=msg.author.name[:20],
+        text_color="#ffffff" if msg.author.id != ME.id else "#ffffff",
+        font=("arial", 15, "bold"),
+        height=15
     )
-    label_text = CTkLabel(frame_msg, text=msg.text)
-    label_time = CTkLabel(frame_msg, text=msg.datetime)
-    label_user.pack()
-    label_text.pack()
-    label_time.pack()
-    frame_msg.pack(anchor="w" if msg.author.id != ME.id else "e")
+    label_text = CTkLabel(frame_msg, text=msg.text, wraplength=200, justify=LEFT)
+    label_time = CTkLabel(frame_msg, text=msg.datetime, height=5)
+    label_user.pack(anchor="w", padx=5, pady=(5,0))
+    label_text.pack(anchor="w", padx=5)
+    label_time.pack(anchor="e", padx=5, pady=(0,5))
+    frame_msg.pack(anchor="w" if msg.author.id != ME.id else "e", pady=5)
 
+
+    frame_chat.update_idletasks()
+    frame_chat._parent_canvas.yview_moveto(1.0)
 
 def send_message(event=None):
     text = entry_msg.get().strip()

@@ -29,7 +29,7 @@ class Message:
 
     def __init__(self, author, text, datetime_=None, id=None):
         if datetime_ is None:
-            datetime_ = datetime.now()
+            datetime_ = datetime.now().strftime("%H:%M")
         if id is None:
             id = token_hex(16)
 
@@ -42,7 +42,7 @@ class Message:
         data = {
             "author": self.author.to_dict(),
             "text": self.text,
-            "datetime": self.datetime.strftime("%H:%M"),
+            "datetime": self.datetime,
             "id": self.id,
         }
         return (json.dumps(data, ensure_ascii=False) + "\n").encode("utf-8")
